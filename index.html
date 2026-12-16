@@ -12,28 +12,19 @@
   <meta name="apple-mobile-web-app-title" content="KR Salary Admin" />
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Ctext x='50%25' y='44%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='78' font-weight='bold' fill='%23818cf8'%3E%E2%82%A9%3C/text%3E%3Ctext x='50%25' y='78%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='bold' fill='white'%3EADMIN%3C/text%3E%3C/svg%3E" />
   <link id="pwaManifest" rel="manifest" href="" />
-  <title>KR Salary Admin — 급여명세서 관리 (vu8)</title>
+  <title>KR Salary Admin — 급여명세서 관리 (vu9)</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html {
       line-height: 1.5;
       -webkit-text-size-adjust: 100%;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
-    }
-    body.scroll-locked {
-      overflow: hidden !important;
-      touch-action: none;
     }
     body {
-      font-family: 'Pyidaungsu', 'Noto Sans Myanmar', 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      font-family: 'Pyidaungsu', 'Noto Sans Myanmar', 'Myanmar Text', 'Inter', system-ui, -apple-system, sans-serif;
       background: #f1f5f9;
       color: #0f172a;
-      min-height: 100vh;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      -webkit-overflow-scrolling: touch;
-      touch-action: manipulation;
     }
     .hidden { display: none !important; }
     button, input, select {
@@ -287,11 +278,10 @@
       border: 1px solid #cbd5e1;
       border-radius: 16px;
       box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22);
-      max-height: min(320px, 52vh);
+      max-height: 320px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      touch-action: pan-y;
       padding: 6px;
     }
     .search-dd-item {
@@ -442,8 +432,7 @@
     .h-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
       padding-bottom: 4px;
     }
     .paystub-table {
@@ -494,6 +483,57 @@
     .tag-leave { background: #ffe4e6; color: #be123c; }
     .tag-hol { background: #fce7f3; color: #9d174d; }
     .dr-note { width: 100%; font-size: 12px; color: #475569; padding-top: 2px; }
+
+        .picker-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 640px) {
+      .picker-backdrop { align-items: center; padding: 16px; }
+    }
+    .picker-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.25);
+    }
+    @media (min-width: 640px) {
+      .picker-sheet { border-radius: 20px; max-height: 78vh; }
+    }
+    .picker-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .picker-search-wrap {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .picker-list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 8px 10px 24px;
+    }
 
     /* Modal */
     .modal-backdrop {
@@ -576,7 +616,7 @@
       <h1 class="gate-title">KR Salary Admin</h1>
       <p class="gate-sub">User တစ်ဦးချင်းစီ၏ 급여명세서 များကို စစ်ဆေးကြည့်ရှုရန် Admin Account ဖြင့် ဝင်ပါ</p>
       <div style="text-align:center;margin-top:8px;">
-        <span class="ver-pill">🏷️ Admin Version vu8</span>
+        <span class="ver-pill">🏷️ Admin Version vu9</span>
       </div>
 
       <label class="field-lbl" for="adminEmailInput">Admin Gmail / Email</label>
@@ -604,7 +644,7 @@
         <div class="topbar-left">
           <div class="topbar-logo">₩</div>
           <div style="min-width:0;">
-            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu8</span></div>
+            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu9</span></div>
             <div id="adminSignedInEmail" class="topbar-sub">admin@gmail.com</div>
           </div>
         </div>
@@ -627,9 +667,8 @@
           <button id="exportAllCsvBtn" type="button" class="btn-emerald" style="margin-left:auto;">📊 Export CSV</button>
         </div>
         <div id="searchBoxWrap" class="search-wrap">
-          <input id="adminSearchInput" type="text" class="ctrl-search" placeholder="🔍 ဒီနေရာနှိပ်ပြီး User နာမည်ရွေးပါ..." autocomplete="off" />
+          <input id="adminSearchInput" type="text" readonly class="ctrl-search" placeholder="🔍 ဒီနေရာနှိပ်ပြီး User နာမည်ရွေးပါ..." autocomplete="off" style="cursor:pointer;" />
           <button id="searchClearBtn" type="button" class="search-clear-btn hidden" aria-label="Clear">✕</button>
-          <div id="searchUserDropdown" class="search-dropdown hidden"></div>
         </div>
       </div>
 
@@ -781,6 +820,20 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- User Picker Modal (Smooth Native Scroll, Zero Main-Screen Bleed) -->
+  <div id="userPickerModal" class="picker-backdrop hidden">
+    <div class="picker-sheet">
+      <div class="picker-hdr">
+        <div style="font-size:15px;font-weight:800;color:#0f172a;">👥 User နာမည်ရွေးပါ</div>
+        <button id="userPickerCloseBtn" type="button" class="close-btn">✕</button>
+      </div>
+      <div class="picker-search-wrap">
+        <input id="pickerFilterInput" type="text" class="ctrl-search" placeholder="🔍 နာမည် သို့မဟုတ် Gmail ရိုက်ရှာပါ..." autocomplete="off" />
+      </div>
+      <div id="searchUserDropdown" class="picker-list"></div>
+    </div>
   </div>
 
   <!-- Firestore Rules Helper Modal -->
@@ -1090,7 +1143,7 @@ service cloud.firestore {
               const btn = document.getElementById('inlineOpenRulesBtn');
               if (btn) btn.addEventListener('click', () => {
                 updateRulesSnippet();
-                document.getElementById('rulesModal').classList.remove('hidden'); syncAdminBodyScrollLock();
+                document.getElementById('rulesModal').classList.remove('hidden'); syncBodyScrollLock();
               });
               adminState.users = [];
               renderDashboard();
@@ -1124,61 +1177,50 @@ service cloud.firestore {
       }
     }
 
-    // ===== iOS-PROOF MAIN SCREEN SCROLL LOCK (Dropdown & Modal) =====
-    let _adminLockedScrollY = null;
-    let _touchStartY = 0;
-
-    function isAnyOverlayOpen() {
-      const dd = document.getElementById('searchUserDropdown');
-      const rm = document.getElementById('rulesModal');
-      return (dd && !dd.classList.contains('hidden')) || (rm && !rm.classList.contains('hidden'));
-    }
-
-    function syncAdminBodyScrollLock() {
-      const shouldLock = isAnyOverlayOpen();
-      if (shouldLock && _adminLockedScrollY === null) {
-        _adminLockedScrollY = window.scrollY || window.pageYOffset || 0;
-        document.body.classList.add('scroll-locked');
+    // Exact same proven body scroll lock from User App (modals only, never blocks main screen!)
+    let _lockedScrollY = null;
+    function syncBodyScrollLock() {
+      const modalIds = ['userPickerModal', 'rulesModal'];
+      const anyOpen = modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      if (anyOpen && _lockedScrollY === null) {
+        _lockedScrollY = window.scrollY || window.pageYOffset || 0;
         document.body.style.position = 'fixed';
-        document.body.style.top = `-${_adminLockedScrollY}px`;
+        document.body.style.top = `-${_lockedScrollY}px`;
         document.body.style.left = '0';
         document.body.style.right = '0';
         document.body.style.width = '100%';
-      } else if (!shouldLock && _adminLockedScrollY !== null) {
-        const y = _adminLockedScrollY;
-        _adminLockedScrollY = null;
-        document.body.classList.remove('scroll-locked');
+        document.body.style.overflow = 'hidden';
+      } else if (!anyOpen && _lockedScrollY !== null) {
+        const restoreY = _lockedScrollY;
+        _lockedScrollY = null;
         document.body.style.position = '';
         document.body.style.top = '';
         document.body.style.left = '';
         document.body.style.right = '';
         document.body.style.width = '';
-        window.scrollTo(0, y);
+        document.body.style.overflow = '';
+        window.scrollTo(0, restoreY);
       }
     }
 
-    document.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length) _touchStartY = e.touches[0].clientY;
-    }, { passive: true });
+    function openUserPickerModal() {
+      adminState.search = '';
+      const fInp = document.getElementById('pickerFilterInput');
+      if (fInp) fInp.value = '';
+      renderSearchDropdown(false);
+      document.getElementById('userPickerModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
 
-    document.addEventListener('touchmove', (e) => {
-      if (!isAnyOverlayOpen()) return;
-      const scroller = e.target.closest('#searchUserDropdown, .modal-body');
-      if (!scroller) {
-        e.preventDefault();
-        return;
-      }
-      const canScroll = scroller.scrollHeight > scroller.clientHeight + 1;
-      if (!canScroll) {
-        e.preventDefault();
-        return;
-      }
-      const curY = (e.touches && e.touches.length) ? e.touches[0].clientY : _touchStartY;
-      const dy = curY - _touchStartY;
-      const atTop = scroller.scrollTop <= 0 && dy > 0;
-      const atBottom = (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) && dy < 0;
-      if (atTop || atBottom) e.preventDefault();
-    }, { passive: false });
+    function closeUserPickerModal() {
+      const fInp = document.getElementById('pickerFilterInput');
+      if (fInp) fInp.blur();
+      document.getElementById('userPickerModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
 
     function renderSearchDropdown(openDropdown) {
       const dd = document.getElementById('searchUserDropdown');
@@ -1218,8 +1260,7 @@ service cloud.firestore {
         });
       }
 
-      if (openDropdown) dd.classList.remove('hidden');
-      syncAdminBodyScrollLock();
+      if (openDropdown) openUserPickerModal();
     }
 
     function selectUserForDetail(uid) {
@@ -1227,8 +1268,7 @@ service cloud.firestore {
       const dd = document.getElementById('searchUserDropdown');
       const inp = document.getElementById('adminSearchInput');
       const clr = document.getElementById('searchClearBtn');
-      if (dd) dd.classList.add('hidden');
-      syncAdminBodyScrollLock();
+      closeUserPickerModal();
       if (inp) inp.blur(); // Dismiss mobile keyboard immediately for smooth scrolling
 
       const found = adminState.users.find((u) => u.uid === uid) || null;
@@ -1573,31 +1613,23 @@ service cloud.firestore {
 
       const searchInput = document.getElementById('adminSearchInput');
       const searchClear = document.getElementById('searchClearBtn');
-      const searchWrap = document.getElementById('searchBoxWrap');
-      const searchDd = document.getElementById('searchUserDropdown');
+      const pickerFilter = document.getElementById('pickerFilterInput');
 
-      searchInput.addEventListener('focus', () => {
-        if (adminState.selectedUid) adminState.search = '';
-        renderSearchDropdown(true);
-      });
       searchInput.addEventListener('click', () => {
-        renderSearchDropdown(true);
+        searchInput.blur();
+        openUserPickerModal();
       });
-      searchInput.addEventListener('input', (e) => {
+      pickerFilter.addEventListener('input', (e) => {
         adminState.search = e.target.value || '';
-        if (adminState.search.trim()) searchClear.classList.remove('hidden');
-        else if (!adminState.selectedUid) searchClear.classList.add('hidden');
-        renderSearchDropdown(true);
+        renderSearchDropdown(false);
+      });
+      document.getElementById('userPickerCloseBtn').addEventListener('click', closeUserPickerModal);
+      document.getElementById('userPickerModal').addEventListener('click', (e) => {
+        if (e.target.id === 'userPickerModal') closeUserPickerModal();
       });
       searchClear.addEventListener('click', (e) => {
         e.stopPropagation();
         selectUserForDetail('');
-        renderSearchDropdown(true);
-      });
-      document.addEventListener('click', (e) => {
-        if (searchWrap && !searchWrap.contains(e.target)) {
-          searchDd.classList.add('hidden');
-        }
       });
 
       document.getElementById('refreshUsersBtn').addEventListener('click', fetchAllUsers);
@@ -1620,11 +1652,11 @@ service cloud.firestore {
 
       document.getElementById('openRulesBtn').addEventListener('click', () => {
         updateRulesSnippet();
-        document.getElementById('rulesModal').classList.remove('hidden'); syncAdminBodyScrollLock();
+        document.getElementById('rulesModal').classList.remove('hidden'); syncBodyScrollLock();
       });
-      document.getElementById('rulesCloseBtn').addEventListener('click', () => (document.getElementById('rulesModal').classList.add('hidden'), syncAdminBodyScrollLock()));
+      document.getElementById('rulesCloseBtn').addEventListener('click', () => (document.getElementById('rulesModal').classList.add('hidden'), syncBodyScrollLock()));
       document.getElementById('rulesModal').addEventListener('click', (e) => {
-        if (e.target.id === 'rulesModal') (document.getElementById('rulesModal').classList.add('hidden'), syncAdminBodyScrollLock());
+        if (e.target.id === 'rulesModal') (document.getElementById('rulesModal').classList.add('hidden'), syncBodyScrollLock());
       });
       document.getElementById('copyRulesBtn').addEventListener('click', async () => {
         const txt = document.getElementById('firestoreRulesCode').textContent;
