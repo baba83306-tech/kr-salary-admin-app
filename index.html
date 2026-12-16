@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="KR Salary Admin" />
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231e1b4b'/%3E%3Ctext x='50%25' y='44%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='78' font-weight='bold' fill='%23a5b4fc'%3E%E2%82%A9%3C/text%3E%3Ctext x='50%25' y='78%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='bold' fill='white'%3EADMIN%3C/text%3E%3C/svg%3E" />
   <link id="pwaManifest" rel="manifest" href="" />
-  <title>KR Salary Admin — 급여명세서 관리 (vu1)</title>
+  <title>KR Salary Admin — 급여명세서 관리 (vu4)</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
@@ -191,6 +191,84 @@
       font-weight: 700;
     }
     .btn-indigo:hover { background: #4338ca; }
+
+    /* Search Box with Dropdown Name List */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+    .search-wrap .ctrl-search {
+      width: 100%;
+      padding-right: 34px;
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 45;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .search-dd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .search-dd-item:hover, .search-dd-item.active {
+      background: #eef2ff;
+    }
+    .search-dd-name { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .search-dd-mail { font-size: 11px; color: #64748b; word-break: break-all; }
+    .search-dd-pay { font-size: 12px; font-weight: 800; color: #4338ca; white-space: nowrap; }
+
+    /* Inline Selected User Detail Card */
+    .detail-card {
+      background: #fff;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    .detail-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .detail-body { padding: 18px; }
 
     /* KPI Strip */
     .kpi-grid {
@@ -376,7 +454,7 @@
       <h1 class="gate-title">KR Salary Admin Panel</h1>
       <p class="gate-sub">User တစ်ဦးချင်းစီ၏ 급여명세서 များကို စစ်ဆေးကြည့်ရှုရန် Admin Account ဖြင့် ဝင်ပါ</p>
       <div style="text-align:center;margin-top:8px;">
-        <span class="ver-pill">🏷️ Admin Version vu1</span>
+        <span class="ver-pill">🏷️ Admin Version vu4</span>
       </div>
 
       <label class="field-lbl" for="adminEmailInput">Admin Gmail / Email</label>
@@ -404,7 +482,7 @@
         <div class="topbar-left">
           <div class="topbar-logo">₩</div>
           <div>
-            <div class="topbar-title">KR Salary Admin <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 8px;border-radius:9999px;margin-left:4px;">vu1</span></div>
+            <div class="topbar-title">KR Salary Admin <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 8px;border-radius:9999px;margin-left:4px;">vu4</span></div>
             <div id="adminSignedInEmail" class="topbar-sub">admin@gmail.com</div>
           </div>
         </div>
@@ -420,11 +498,15 @@
       <!-- Permission / Status Alert -->
       <div id="adminAlertBox" class="alert-box hidden"></div>
 
-      <!-- Controls -->
+      <!-- Controls (Tap Search Box to show User Name List) -->
       <div class="controls-card">
         <select id="adminYearSelect" class="ctrl-select" aria-label="Year"></select>
         <select id="adminMonthSelect" class="ctrl-select" aria-label="Month"></select>
-        <input id="adminSearchInput" type="search" class="ctrl-search" placeholder="🔍 Search user Name or Gmail..." />
+        <div id="searchBoxWrap" class="search-wrap">
+          <input id="adminSearchInput" type="text" class="ctrl-search" placeholder="🔍 ဒီနေရာနှိပ်ပြီး User နာမည်ရွေးပါ..." autocomplete="off" />
+          <button id="searchClearBtn" type="button" class="search-clear-btn hidden" aria-label="Clear">✕</button>
+          <div id="searchUserDropdown" class="search-dropdown hidden"></div>
+        </div>
         <button id="exportAllCsvBtn" type="button" class="btn-emerald">📊 Export All CSV</button>
       </div>
 
@@ -447,121 +529,118 @@
         </div>
       </div>
 
-      <!-- User List -->
+      <!-- Loading / Prompt / Selected User Full Detail -->
       <div id="adminLoadingState" class="hidden" style="text-align:center;padding:40px 16px;color:#64748b;font-weight:700;">
         ⏳ Cloud မှ User စာရင်းများ ဖတ်နေပါသည်...
       </div>
       <div id="adminEmptyState" class="hidden" style="text-align:center;padding:40px 16px;background:#fff;border-radius:18px;border:1px solid #e2e8f0;color:#64748b;">
-        <div style="font-size:28px;margin-bottom:6px;">📋</div>
-        <div style="font-weight:700;color:#334155;">User မှတ်တမ်း မတွေ့သေးပါ</div>
-        <div style="font-size:12px;margin-top:4px;">User များ `vu1` တွင် Login ဝင်၍ Sync လုပ်ပြီးပါက ဒီနေရာတွင် အလိုအလျောက် ပေါ်လာပါမည်။</div>
+        <div style="font-size:30px;margin-bottom:6px;">🔍</div>
+        <div id="emptyStateTitle" style="font-weight:800;color:#1e293b;font-size:15px;">အပေါ်က Search box ကို နှိပ်ပြီး User နာမည်ရွေးပါ</div>
+        <div id="emptyStateSub" style="font-size:12px;margin-top:4px;color:#64748b;">နာမည်ရွေးလိုက်သည်နှင့် ၎င်း၏ Gmail၊ 급여명세서 နှင့် နေ့စဉ်မှတ်တမ်းအသေးစိတ်ကို တစ်ခါတည်း ပြသပေးပါမည်။</div>
       </div>
-      <div id="adminUserList" class="user-list"></div>
+
+      <!-- Selected User Full Detail Panel (Shown only after choosing a user from Search dropdown) -->
+      <div id="selectedUserDetailCard" class="detail-card hidden">
+        <div class="detail-hdr">
+          <div>
+            <div id="detUserHeading" style="font-size:17px;font-weight:800;color:#0f172a;">USER</div>
+            <div id="detUserSub" style="font-size:12px;color:#475569;margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button id="detSaveImgBtn" type="button" class="btn-emerald">🖼️ Save Image</button>
+            <button id="detPrintBtn" type="button" class="btn-indigo">🖨️ Print / PDF</button>
+            <button id="detClearUserBtn" type="button" class="close-btn" title="Close">✕</button>
+          </div>
+        </div>
+        <div class="detail-body">
+          <div id="paystubPrintArea">
+            <div id="detMonthTitle" style="text-align:center;font-size:18px;font-weight:800;color:#0f172a;margin-bottom:14px;">12월 급여명세서</div>
+            <div style="overflow-x:auto;">
+              <table class="paystub-table">
+                <thead>
+                  <tr>
+                    <th rowspan="2">성명</th>
+                    <th rowspan="2">직급(책)</th>
+                    <th rowspan="2">휴가/결근</th>
+                    <th colspan="5">근무시간</th>
+                  </tr>
+                  <tr>
+                    <th>기본</th>
+                    <th>연장</th>
+                    <th>야간</th>
+                    <th>주휴</th>
+                    <th>휴일</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td id="detNameCell" style="font-weight:800;">USER</td>
+                    <td>사원</td>
+                    <td id="detLeaveCell"></td>
+                    <td id="detBasicHrsCell">0</td>
+                    <td id="detOtHrsCell">0</td>
+                    <td>0</td>
+                    <td id="detJuhyuHrsCell">0</td>
+                    <td id="detHolHrsCell">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="paystub-table">
+                <thead>
+                  <tr>
+                    <th>기본급</th>
+                    <th>직급(책)수당</th>
+                    <th>연장수당</th>
+                    <th>야간수당</th>
+                    <th>주휴수당</th>
+                    <th>휴일수당</th>
+                    <th>기타수당</th>
+                    <th>계</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td id="detBasicPayCell">0</td>
+                    <td>-</td>
+                    <td id="detOtPayCell">0</td>
+                    <td>-</td>
+                    <td id="detJuhyuPayCell">0</td>
+                    <td id="detHolPayCell">0</td>
+                    <td id="detMealPayCell"></td>
+                    <td id="detTotalPayCell" style="font-weight:800;">0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Daily Records Details -->
+          <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <h4 style="font-size:13px;font-weight:800;color:#0f172a;">📅 Daily Records (OT / Holiday / Leave / Notes)</h4>
+              <span id="detRateBadge" style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:3px 9px;border-radius:9999px;"></span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="daily-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Base</th>
+                    <th>OT + Plus</th>
+                    <th>Meal</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="detDailyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
-  </div>
-
-  <!-- Individual User Paystub Modal -->
-  <div id="adminPaystubModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-hdr">
-        <div>
-          <div id="psModalUserHeading" style="font-size:15px;font-weight:800;color:#0f172a;">🖨️ 급여명세서</div>
-          <div id="psModalUserSub" style="font-size:11px;color:#64748b;"></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button id="psSaveImgBtn" type="button" class="btn-emerald">🖼️ Save Image</button>
-          <button id="psPrintBtn" type="button" class="btn-indigo">🖨️ Print / PDF</button>
-          <button id="psCloseBtn" type="button" class="close-btn">✕</button>
-        </div>
-      </div>
-      <div class="modal-body">
-        <div id="paystubPrintArea">
-          <div id="psMonthTitle" style="text-align:center;font-size:18px;font-weight:800;color:#0f172a;margin-bottom:14px;">12월 급여명세서</div>
-          <div style="overflow-x:auto;">
-            <table class="paystub-table">
-              <thead>
-                <tr>
-                  <th rowspan="2">성명</th>
-                  <th rowspan="2">직급(책)</th>
-                  <th rowspan="2">휴가/결근</th>
-                  <th colspan="5">근무시간</th>
-                </tr>
-                <tr>
-                  <th>기본</th>
-                  <th>연장</th>
-                  <th>야간</th>
-                  <th>주휴</th>
-                  <th>휴일</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td id="psNameCell" style="font-weight:800;">USER</td>
-                  <td>사원</td>
-                  <td id="psLeaveCell"></td>
-                  <td id="psBasicHrsCell">0</td>
-                  <td id="psOtHrsCell">0</td>
-                  <td>0</td>
-                  <td id="psJuhyuHrsCell">0</td>
-                  <td id="psHolHrsCell">0</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div style="overflow-x:auto;">
-            <table class="paystub-table">
-              <thead>
-                <tr>
-                  <th>기본급</th>
-                  <th>직급(책)수당</th>
-                  <th>연장수당</th>
-                  <th>야간수당</th>
-                  <th>주휴수당</th>
-                  <th>휴일수당</th>
-                  <th>기타수당</th>
-                  <th>계</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td id="psBasicPayCell">0</td>
-                  <td>-</td>
-                  <td id="psOtPayCell">0</td>
-                  <td>-</td>
-                  <td id="psJuhyuPayCell">0</td>
-                  <td id="psHolPayCell">0</td>
-                  <td id="psMealPayCell"></td>
-                  <td id="psTotalPayCell" style="font-weight:800;">0</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Daily Records Details -->
-        <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <h4 style="font-size:13px;font-weight:800;color:#0f172a;">📅 Daily Records (OT / Holiday / Leave / Notes)</h4>
-            <span id="psRateBadge" style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:3px 9px;border-radius:9999px;"></span>
-          </div>
-          <div style="overflow-x:auto;">
-            <table class="daily-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Base</th>
-                  <th>OT + Plus</th>
-                  <th>Meal</th>
-                  <th>Note</th>
-                </tr>
-              </thead>
-              <tbody id="psDailyBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- Firestore Rules Helper Modal -->
@@ -595,7 +674,8 @@
       hourlyRate: 10320,
       hoursPerDay: 8,
       otMultiplier: 1.5,
-      otherOtEnabled: true
+      otherOtEnabled: true,
+      otherOtHours: 1
     };
 
     // Exact same Grounded South Korean Public Holidays (2025 - 2028) as User App
@@ -641,6 +721,7 @@
       year: Math.min(2028, Math.max(2025, initParts[0])),
       month: initParts[1] - 1,
       search: '',
+      selectedUid: '',
       users: [],
       selectedUser: null
     };
@@ -715,13 +796,25 @@
       const otHours = Math.max(0, Math.min(12, Number(entry.otHours) || 0));
       const otMinutes = Math.max(0, Math.min(55, Math.floor((Number(entry.otMinutes) || 0) / 5) * 5));
 
+      const globalPlusHrs = Number(settings.otherOtHours) === 0.5 ? 0.5 : 1;
       let autoPlusOt = 0;
       if (settings.otherOtEnabled && !isSaturday && !isSunday && !holidayName && baseHours >= 8) {
-        autoPlusOt = 1;
+        autoPlusOt = globalPlusHrs;
       }
       let otherOtHours = autoPlusOt;
-      if (entry.plusOtOverride === true) otherOtHours = 1;
-      else if (entry.plusOtOverride === false) otherOtHours = 0;
+      if (entry.plusOtOverride !== null && entry.plusOtOverride !== undefined) {
+        if (entry.plusOtOverride === 0.5) otherOtHours = 0.5;
+        else if (entry.plusOtOverride === 1 || entry.plusOtOverride === true) otherOtHours = 1;
+        else otherOtHours = 0;
+      }
+
+      const dayOtTotalMins = (otHours * 60) + otMinutes;
+      let hasMeal = false;
+      if (isSaturday || isSunday) {
+        if (entry.mealOverride === true) hasMeal = true;
+        else if (entry.mealOverride === false) hasMeal = false;
+        else hasMeal = dayOtTotalMins >= 480;
+      }
 
       return {
         isoDate,
@@ -733,6 +826,7 @@
         otHours,
         otMinutes,
         otherOtHours,
+        hasMeal,
         note: entry.note || ''
       };
     }
@@ -742,7 +836,8 @@
         hourlyRate: Number(userObj.settings?.hourlyRate) >= 0 ? Number(userObj.settings.hourlyRate) : DEFAULT_SETTINGS.hourlyRate,
         hoursPerDay: Number(userObj.settings?.hoursPerDay) > 0 ? Number(userObj.settings.hoursPerDay) : DEFAULT_SETTINGS.hoursPerDay,
         otMultiplier: Number(userObj.settings?.otMultiplier) >= 1 ? Number(userObj.settings.otMultiplier) : DEFAULT_SETTINGS.otMultiplier,
-        otherOtEnabled: userObj.settings?.otherOtEnabled !== undefined ? Boolean(userObj.settings.otherOtEnabled) : true
+        otherOtEnabled: userObj.settings?.otherOtEnabled !== undefined ? Boolean(userObj.settings.otherOtEnabled) : true,
+        otherOtHours: Number(userObj.settings?.otherOtHours) === 0.5 ? 0.5 : 1
       };
       const entries = userObj.entries || {};
       const daysInMonth = new Date(year, month0 + 1, 0).getDate();
@@ -766,13 +861,10 @@
           if (info.isSunday && info.baseHours > 0) juhyuHrs += info.baseHours;
         }
         if (isMonFri) otMins += dayOtMins + dayPlusMins;
-        let hasMeal = false;
+        const hasMeal = Boolean(info.hasMeal);
         if (isSatOrSun) {
           holMins += dayOtMins + dayPlusMins;
-          if (dayOtMins >= 480) {
-            mealCount++;
-            hasMeal = true;
-          }
+          if (hasMeal) mealCount++;
         }
 
         const isLeaveDay = !info.isFuture && isMonFri && info.baseHours === 0;
@@ -930,88 +1022,89 @@ service cloud.firestore {
       } catch (e) { return ''; }
     }
 
-    function renderDashboard() {
-      const q = adminState.search.trim().toLowerCase();
-      const filtered = adminState.users.filter((u) => {
+    function renderSearchDropdown(openDropdown) {
+      const dd = document.getElementById('searchUserDropdown');
+      if (!dd) return;
+      const q = (adminState.search || '').trim().toLowerCase();
+      const matches = adminState.users.filter((u) => {
         if (!q) return true;
         return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.uid.toLowerCase().includes(q);
       });
 
-      let totalPayroll = 0;
-      let totalOtHolMins = 0;
-      const computedList = filtered.map((u) => {
-        const ps = computeUserPaystub(u, adminState.year, adminState.month);
-        totalPayroll += ps.totalPay;
-        totalOtHolMins += (ps.otMins + ps.holMins);
-        return { user: u, ps };
-      });
-
-      document.getElementById('kpiUserCount').textContent = String(filtered.length);
-      document.getElementById('kpiTotalPayroll').textContent = `${fmtWon(totalPayroll)} ₩`;
-      document.getElementById('kpiMonthLabel').textContent = `${adminState.year}년 ${adminState.month + 1}월`;
-      document.getElementById('kpiTotalOtHrs').textContent = `${fmtMinsToHrs(totalOtHolMins)}h`;
-
-      const listEl = document.getElementById('adminUserList');
-      const emptyEl = document.getElementById('adminEmptyState');
-      listEl.innerHTML = '';
-
-      if (!computedList.length) {
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-      emptyEl.classList.add('hidden');
-
-      computedList.forEach(({ user, ps }) => {
-        const card = document.createElement('div');
-        card.className = 'user-card';
-        card.innerHTML = `
-          <div class="uc-head">
+      dd.innerHTML = '';
+      if (!adminState.users.length) {
+        dd.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#94a3b8;">User မှတ်တမ်း မရှိသေးပါ</div>';
+      } else if (!matches.length) {
+        dd.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#94a3b8;">ရှာဖွေသော User မတွေ့ပါ</div>';
+      } else {
+        matches.forEach((u) => {
+          const ps = computeUserPaystub(u, adminState.year, adminState.month);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'search-dd-item' + (adminState.selectedUid === u.uid ? ' active' : '');
+          btn.innerHTML = `
             <div style="min-width:0;">
-              <div class="uc-name">${escapeHtml(user.name.toUpperCase())}</div>
-              <div class="uc-email">${escapeHtml(user.email || ('UID: ' + user.uid.slice(0, 12)))}</div>
+              <div class="search-dd-name">👤 ${escapeHtml(u.name.toUpperCase())}</div>
+              <div class="search-dd-mail">${escapeHtml(u.email || ('UID: ' + u.uid.slice(0, 12)))}</div>
             </div>
-            <div class="uc-total">${fmtWon(ps.totalPay)} ₩</div>
-          </div>
-          <div class="uc-metrics">
-            <div><div class="uc-m-lbl">기본</div><div class="uc-m-val">${fmtHrs(ps.basicHrs)}h</div></div>
-            <div><div class="uc-m-lbl">연장</div><div class="uc-m-val">${fmtMinsToHrs(ps.otMins)}h</div></div>
-            <div><div class="uc-m-lbl">주휴</div><div class="uc-m-val">${fmtHrs(ps.juhyuHrs)}h</div></div>
-            <div><div class="uc-m-lbl">휴일</div><div class="uc-m-val">${fmtMinsToHrs(ps.holMins)}h</div></div>
-          </div>
-          <div class="uc-foot">
-            <span>🕒 ${escapeHtml(fmtSyncTime(user.updatedAt))} · <b>${escapeHtml(user.appVersion)}</b></span>
-            <button type="button" class="btn-indigo open-ps-btn">🖨️ 급여명세서</button>
-          </div>
-        `;
-        card.querySelector('.open-ps-btn').addEventListener('click', () => openUserPaystub(user, ps));
-        listEl.appendChild(card);
-      });
+            <div class="search-dd-pay">${fmtWon(ps.totalPay)} ₩</div>
+          `;
+          btn.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            selectUserForDetail(u.uid);
+          });
+          btn.addEventListener('click', () => selectUserForDetail(u.uid));
+          dd.appendChild(btn);
+        });
+      }
+
+      if (openDropdown) dd.classList.remove('hidden');
     }
 
-    function openUserPaystub(user, ps) {
+    function selectUserForDetail(uid) {
+      adminState.selectedUid = uid || '';
+      const dd = document.getElementById('searchUserDropdown');
+      if (dd) dd.classList.add('hidden');
+      const inp = document.getElementById('adminSearchInput');
+      const clr = document.getElementById('searchClearBtn');
+      const found = adminState.users.find((u) => u.uid === uid) || null;
+      if (found) {
+        adminState.search = '';
+        if (inp) inp.value = found.name.toUpperCase();
+        if (clr) clr.classList.remove('hidden');
+      } else {
+        adminState.search = '';
+        if (inp) inp.value = '';
+        if (clr) clr.classList.add('hidden');
+      }
+      renderDashboard();
+    }
+
+    function renderSelectedUserDetail(user, ps) {
       adminState.selectedUser = { user, ps };
       const monthTitle = `${adminState.month + 1}월 급여명세서`;
-      document.getElementById('psModalUserHeading').textContent = `🖨️ ${user.name.toUpperCase()} — ${adminState.year}년 ${monthTitle}`;
-      document.getElementById('psModalUserSub').textContent = user.email ? `${user.email} · Synced: ${fmtSyncTime(user.updatedAt)}` : `Synced: ${fmtSyncTime(user.updatedAt)}`;
-      document.getElementById('psMonthTitle').textContent = monthTitle;
+      document.getElementById('detUserHeading').textContent = `👤 ${user.name.toUpperCase()} — ${adminState.year}년 ${monthTitle}`;
+      document.getElementById('detUserSub').textContent =
+        (user.email ? `📧 ${user.email}  ·  ` : '') +
+        `🕒 Synced: ${fmtSyncTime(user.updatedAt)}  ·  🏷️ ${user.appVersion}`;
+      document.getElementById('detMonthTitle').textContent = monthTitle;
 
-      document.getElementById('psNameCell').textContent = user.name.toUpperCase();
-      document.getElementById('psLeaveCell').textContent = ps.leaveDays > 0 ? String(ps.leaveDays) : '';
-      document.getElementById('psBasicHrsCell').textContent = fmtHrs(ps.basicHrs);
-      document.getElementById('psOtHrsCell').textContent = fmtMinsToHrs(ps.otMins);
-      document.getElementById('psJuhyuHrsCell').textContent = fmtHrs(ps.juhyuHrs);
-      document.getElementById('psHolHrsCell').textContent = fmtMinsToHrs(ps.holMins);
+      document.getElementById('detNameCell').textContent = user.name.toUpperCase();
+      document.getElementById('detLeaveCell').textContent = ps.leaveDays > 0 ? String(ps.leaveDays) : '';
+      document.getElementById('detBasicHrsCell').textContent = fmtHrs(ps.basicHrs);
+      document.getElementById('detOtHrsCell').textContent = fmtMinsToHrs(ps.otMins);
+      document.getElementById('detJuhyuHrsCell').textContent = fmtHrs(ps.juhyuHrs);
+      document.getElementById('detHolHrsCell').textContent = fmtMinsToHrs(ps.holMins);
 
-      document.getElementById('psBasicPayCell').textContent = fmtWon(ps.basicPay);
-      document.getElementById('psOtPayCell').textContent = fmtWon(ps.otPay);
-      document.getElementById('psJuhyuPayCell').textContent = fmtWon(ps.juhyuPay);
-      document.getElementById('psHolPayCell').textContent = fmtWon(ps.holPay);
-      document.getElementById('psMealPayCell').textContent = ps.mealPay > 0 ? fmtWon(ps.mealPay) : '';
-      document.getElementById('psTotalPayCell').textContent = fmtWon(ps.totalPay);
+      document.getElementById('detBasicPayCell').textContent = fmtWon(ps.basicPay);
+      document.getElementById('detOtPayCell').textContent = fmtWon(ps.otPay);
+      document.getElementById('detJuhyuPayCell').textContent = fmtWon(ps.juhyuPay);
+      document.getElementById('detHolPayCell').textContent = fmtWon(ps.holPay);
+      document.getElementById('detMealPayCell').textContent = ps.mealPay > 0 ? fmtWon(ps.mealPay) : '';
+      document.getElementById('detTotalPayCell').textContent = fmtWon(ps.totalPay);
+      document.getElementById('detRateBadge').textContent = `${fmtWon(ps.settings.hourlyRate)} ₩/h · ${ps.settings.otMultiplier}x`;
 
-      document.getElementById('psRateBadge').textContent = `${fmtWon(ps.settings.hourlyRate)} ₩/h · ${ps.settings.otMultiplier}x`;
-
-      const tbody = document.getElementById('psDailyBody');
+      const tbody = document.getElementById('detDailyBody');
       tbody.innerHTML = '';
       if (!ps.dailyRows.length) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:16px;">이 달에 기록된 OT/메모가 없습니다</td></tr>';
@@ -1029,8 +1122,45 @@ service cloud.firestore {
           tbody.appendChild(tr);
         });
       }
+    }
 
-      document.getElementById('adminPaystubModal').classList.remove('hidden');
+    function renderDashboard() {
+      let totalPayroll = 0;
+      let totalOtHolMins = 0;
+      adminState.users.forEach((u) => {
+        const ps = computeUserPaystub(u, adminState.year, adminState.month);
+        totalPayroll += ps.totalPay;
+        totalOtHolMins += (ps.otMins + ps.holMins);
+      });
+
+      document.getElementById('kpiUserCount').textContent = String(adminState.users.length);
+      document.getElementById('kpiTotalPayroll').textContent = `${fmtWon(totalPayroll)} ₩`;
+      document.getElementById('kpiMonthLabel').textContent = `${adminState.year}년 ${adminState.month + 1}월`;
+      document.getElementById('kpiTotalOtHrs').textContent = `${fmtMinsToHrs(totalOtHolMins)}h`;
+
+      const emptyEl = document.getElementById('adminEmptyState');
+      const detailEl = document.getElementById('selectedUserDetailCard');
+      const emptyTitle = document.getElementById('emptyStateTitle');
+      const emptySub = document.getElementById('emptyStateSub');
+
+      const chosen = adminState.selectedUid ? adminState.users.find((u) => u.uid === adminState.selectedUid) : null;
+      if (chosen) {
+        const ps = computeUserPaystub(chosen, adminState.year, adminState.month);
+        renderSelectedUserDetail(chosen, ps);
+        detailEl.classList.remove('hidden');
+        emptyEl.classList.add('hidden');
+      } else {
+        adminState.selectedUser = null;
+        detailEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        if (!adminState.users.length) {
+          emptyTitle.textContent = 'User မှတ်တမ်း မတွေ့သေးပါ';
+          emptySub.textContent = 'User များ vu1 တွင် Login ဝင်၍ Sync လုပ်ပြီးပါက Search box ထဲတွင် နာမည်စာရင်း ပေါ်လာပါမည်။';
+        } else {
+          emptyTitle.textContent = `အပေါ်က Search box ကို နှိပ်ပြီး User နာမည်ရွေးပါ (${adminState.users.length} ဦး)`;
+          emptySub.textContent = 'နာမည်ရွေးလိုက်သည်နှင့် ၎င်း၏ Gmail၊ 급여명세서 နှင့် နေ့စဉ်မှတ်တမ်းအသေးစိတ်ကို တစ်ခါတည်း ပြသပေးပါမည်။';
+        }
+      }
     }
 
     async function saveAdminPaystubImage() {
@@ -1287,7 +1417,38 @@ service cloud.firestore {
 
       ySel.addEventListener('change', (e) => { adminState.year = Number(e.target.value); renderDashboard(); });
       mSel.addEventListener('change', (e) => { adminState.month = Number(e.target.value); renderDashboard(); });
-      document.getElementById('adminSearchInput').addEventListener('input', (e) => { adminState.search = e.target.value || ''; renderDashboard(); });
+
+      const searchInput = document.getElementById('adminSearchInput');
+      const searchClear = document.getElementById('searchClearBtn');
+      const searchWrap = document.getElementById('searchBoxWrap');
+      const searchDd = document.getElementById('searchUserDropdown');
+
+      searchInput.addEventListener('focus', () => {
+        if (adminState.selectedUid) {
+          adminState.search = '';
+        }
+        renderSearchDropdown(true);
+      });
+      searchInput.addEventListener('click', () => {
+        renderSearchDropdown(true);
+      });
+      searchInput.addEventListener('input', (e) => {
+        adminState.search = e.target.value || '';
+        if (adminState.search.trim()) searchClear.classList.remove('hidden');
+        else if (!adminState.selectedUid) searchClear.classList.add('hidden');
+        renderSearchDropdown(true);
+      });
+      searchClear.addEventListener('click', () => {
+        selectUserForDetail('');
+        searchInput.focus();
+        renderSearchDropdown(true);
+      });
+      document.addEventListener('click', (e) => {
+        if (searchWrap && !searchWrap.contains(e.target)) {
+          searchDd.classList.add('hidden');
+        }
+      });
+
       document.getElementById('refreshUsersBtn').addEventListener('click', fetchAllUsers);
       document.getElementById('exportAllCsvBtn').addEventListener('click', exportAllCsv);
       document.getElementById('adminLoginBtn').addEventListener('click', doAdminLogin);
@@ -1297,15 +1458,14 @@ service cloud.firestore {
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         setAdminAuth(null);
         adminState.users = [];
+        adminState.selectedUid = '';
+        adminState.selectedUser = null;
         showAdminShell();
       });
 
-      document.getElementById('psCloseBtn').addEventListener('click', () => document.getElementById('adminPaystubModal').classList.add('hidden'));
-      document.getElementById('adminPaystubModal').addEventListener('click', (e) => {
-        if (e.target.id === 'adminPaystubModal') document.getElementById('adminPaystubModal').classList.add('hidden');
-      });
-      document.getElementById('psSaveImgBtn').addEventListener('click', saveAdminPaystubImage);
-      document.getElementById('psPrintBtn').addEventListener('click', () => window.print());
+      document.getElementById('detClearUserBtn').addEventListener('click', () => selectUserForDetail(''));
+      document.getElementById('detSaveImgBtn').addEventListener('click', saveAdminPaystubImage);
+      document.getElementById('detPrintBtn').addEventListener('click', () => window.print());
 
       document.getElementById('openRulesBtn').addEventListener('click', () => {
         updateRulesSnippet();
