@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="KR Salary Admin" />
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Ctext x='50%25' y='44%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='78' font-weight='bold' fill='%23818cf8'%3E%E2%82%A9%3C/text%3E%3Ctext x='50%25' y='78%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='bold' fill='white'%3EADMIN%3C/text%3E%3C/svg%3E" />
   <link id="pwaManifest" rel="manifest" href="" />
-  <title>KR Salary Admin — 급여명세서 관리 (vu9)</title>
+  <title>KR Salary Admin — 급여명세서 관리 (vu10)</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html {
@@ -616,7 +616,7 @@
       <h1 class="gate-title">KR Salary Admin</h1>
       <p class="gate-sub">User တစ်ဦးချင်းစီ၏ 급여명세서 များကို စစ်ဆေးကြည့်ရှုရန် Admin Account ဖြင့် ဝင်ပါ</p>
       <div style="text-align:center;margin-top:8px;">
-        <span class="ver-pill">🏷️ Admin Version vu9</span>
+        <span class="ver-pill">🏷️ Admin Version vu10</span>
       </div>
 
       <label class="field-lbl" for="adminEmailInput">Admin Gmail / Email</label>
@@ -644,7 +644,7 @@
         <div class="topbar-left">
           <div class="topbar-logo">₩</div>
           <div style="min-width:0;">
-            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu9</span></div>
+            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu10</span></div>
             <div id="adminSignedInEmail" class="topbar-sub">admin@gmail.com</div>
           </div>
         </div>
@@ -856,10 +856,35 @@
   <div id="toastEl" class="toast hidden"></div>
 
   <script>
-    const FB_CONFIG = {
+    const FB_CONFIG = Object.freeze({
       apiKey: "AIzaSyDZWAyQnExr2d6DnB0l01w6BpUvRk9fTCg",
       projectId: "ot-app-fa1a2"
-    };
+    });
+    const ADMIN_APP_VER = 'vu10';
+    const OFFICIAL_ADMIN_HOSTS = Object.freeze(['baba83306-tech.github.io', 'localhost', '127.0.0.1']);
+    function isOfficialAdminOrigin() {
+      try {
+        const h = (window.location.hostname || '').toLowerCase();
+        const p = (window.location.protocol || '').toLowerCase();
+        if (p === 'file:') return false;
+        return OFFICIAL_ADMIN_HOSTS.includes(h);
+      } catch (e) { return false; }
+    }
+    async function checkAdminAppUpdate() {
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.version && data.version !== ADMIN_APP_VER && data.urgent === true) {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          window.location.replace(window.location.pathname + '?v=' + Date.now());
+        }
+      } catch (e) {}
+    }
     const ADMIN_AUTH_KEY = 'kr_salary_admin_auth_v1';
     const ADMIN_SAVED_LOGIN_KEY = 'kr_salary_admin_saved_login_v1';
 
@@ -1116,6 +1141,10 @@ service cloud.firestore {
     }
 
     async function fetchAllUsers() {
+      if (!isOfficialAdminOrigin()) {
+        showToast('⚠️ Official Admin App မဟုတ်၍ Cloud Access ပိတ်ထားပါသည်');
+        return;
+      }
       const auth = await ensureFreshAdminToken();
       if (!auth) return;
 
@@ -1545,6 +1574,7 @@ service cloud.firestore {
           try { localStorage.removeItem(ADMIN_SAVED_LOGIN_KEY); } catch (e) {}
         }
         showAdminShell();
+      checkAdminAppUpdate();
       } catch (err) {
         errEl.textContent = '⚠️ ' + String(err.message || err);
       } finally {
