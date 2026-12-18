@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="KR Salary Admin" />
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Ctext x='50%25' y='44%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='78' font-weight='bold' fill='%23818cf8'%3E%E2%82%A9%3C/text%3E%3Ctext x='50%25' y='78%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='bold' fill='white'%3EADMIN%3C/text%3E%3C/svg%3E" />
   <link id="pwaManifest" rel="manifest" href="" />
-  <title>KR Salary Admin — 급여명세서 관리 (vu10)</title>
+  <title>KR Salary Admin — 급여명세서 관리 (vu11)</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html {
@@ -616,7 +616,7 @@
       <h1 class="gate-title">KR Salary Admin</h1>
       <p class="gate-sub">User တစ်ဦးချင်းစီ၏ 급여명세서 များကို စစ်ဆေးကြည့်ရှုရန် Admin Account ဖြင့် ဝင်ပါ</p>
       <div style="text-align:center;margin-top:8px;">
-        <span class="ver-pill">🏷️ Admin Version vu10</span>
+        <span class="ver-pill">🏷️ Admin Version vu11</span>
       </div>
 
       <label class="field-lbl" for="adminEmailInput">Admin Gmail / Email</label>
@@ -644,12 +644,13 @@
         <div class="topbar-left">
           <div class="topbar-logo">₩</div>
           <div style="min-width:0;">
-            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu10</span></div>
+            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu11</span></div>
             <div id="adminSignedInEmail" class="topbar-sub">admin@gmail.com</div>
           </div>
         </div>
         <div class="topbar-actions">
           <button id="refreshUsersBtn" type="button" class="tb-btn" title="Refresh">🔄</button>
+          <button id="openAdminNotiBtn" type="button" class="tb-btn">📮 Notice</button>
           <button id="openRulesBtn" type="button" class="tb-btn">⚙️ Rules</button>
           <button id="adminLogoutBtn" type="button" class="tb-btn tb-btn-danger">Logout</button>
         </div>
@@ -836,6 +837,33 @@
     </div>
   </div>
 
+  <!-- Admin Notice Broadcaster Modal -->
+  <div id="adminNotiModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <div style="font-size:15px;font-weight:800;color:#0f172a;">📮 User အားလုံးသို့ Notice ပို့ရန်</div>
+        <button id="adminNotiCloseBtn" type="button" class="close-btn">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13px;color:#334155;">
+        <label class="field-lbl" for="adminNotiTitleInput" style="margin-top:0;">ခေါင်းစဉ် (Title)</label>
+        <input id="adminNotiTitleInput" type="text" class="field-input" placeholder="ဥပမာ - လစာထုတ်ရက် အသိပေးချက်" maxlength="100" />
+
+        <label class="field-lbl" for="adminNotiBodyInput">အကြောင်းအရာ (Message)</label>
+        <textarea id="adminNotiBodyInput" rows="3" class="field-input" placeholder="User များ 📮 icon ထဲတွင် မြင်ရမည့် အသိပေးစာ ရေးပါ..." maxlength="600" style="resize:vertical;font-family:inherit;font-size:16px;"></textarea>
+
+        <div id="adminNotiStatus" style="font-size:12px;font-weight:700;color:#475569;min-height:18px;margin:8px 0;"></div>
+        <button id="postAdminNotiBtn" type="button" class="btn-primary">📮 Post Notice to All Users</button>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">📋 တင်ထားပြီးသား Notices များ</div>
+          <div id="adminPostedNoticesList" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Firestore Rules Helper Modal -->
   <div id="rulesModal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -860,7 +888,7 @@
       apiKey: "AIzaSyDZWAyQnExr2d6DnB0l01w6BpUvRk9fTCg",
       projectId: "ot-app-fa1a2"
     });
-    const ADMIN_APP_VER = 'vu10';
+    const ADMIN_APP_VER = 'vu11';
     const OFFICIAL_ADMIN_HOSTS = Object.freeze(['baba83306-tech.github.io', 'localhost', '127.0.0.1']);
     function isOfficialAdminOrigin() {
       try {
@@ -1124,6 +1152,11 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email == '${adminEmail}';
     }
 
+    match /announcements/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
     match /users/{userId} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
       allow write: if isSignedIn()
@@ -1138,6 +1171,91 @@ service cloud.firestore {
     }
   }
 }`;
+    }
+
+    // ===== ADMIN NOTICE BROADCASTER (announcements/board) =====
+    let adminNotices = [];
+
+    function renderAdminPostedNotices() {
+      const box = document.getElementById('adminPostedNoticesList');
+      if (!box) return;
+      if (!adminNotices.length) {
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Notice မတင်ရသေးပါ</div>';
+        return;
+      }
+      box.innerHTML = adminNotices.map((n) => `
+        <div style="padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+            <div style="font-size:13px;font-weight:800;color:#0f172a;">${escapeHtml(n.title || 'Notice')}</div>
+            <button type="button" data-del-noti="${escapeHtml(n.id || '')}" style="font-size:11px;font-weight:700;color:#e11d48;padding:2px 7px;border-radius:6px;background:#fff1f2;border:1px solid #fecdd3;shrink:0;">🗑️ ဖျက်</button>
+          </div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;white-space:pre-wrap;line-height:1.45;">${escapeHtml(n.body || '')}</div>
+          <div style="font-size:10.5px;color:#94a3b8;margin-top:5px;">🕒 ${escapeHtml(fmtSyncTime(n.createdAt))}</div>
+        </div>
+      `).join('');
+      box.querySelectorAll('[data-del-noti]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.delNoti;
+          adminNotices = adminNotices.filter((x) => x.id !== targetId);
+          await saveAdminNoticesToCloud('🗑️ Notice ဖျက်ပြီးပါပြီ');
+        });
+      });
+    }
+
+    async function loadAdminNotices() {
+      const auth = await ensureFreshAdminToken();
+      if (!auth) return;
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB_CONFIG.projectId)}/databases/(default)/documents/announcements/board`;
+        const res = await fetch(url, { headers: { 'Authorization': `Bearer ${auth.idToken}` } });
+        if (res.status === 404) {
+          adminNotices = [];
+          renderAdminPostedNotices();
+          return;
+        }
+        if (!res.ok) return;
+        const doc = await res.json();
+        const raw = doc.fields?.itemsJson?.stringValue;
+        adminNotices = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(adminNotices)) adminNotices = [];
+      } catch (e) {}
+      renderAdminPostedNotices();
+    }
+
+    async function saveAdminNoticesToCloud(okMsg) {
+      const auth = await ensureFreshAdminToken();
+      if (!auth) return false;
+      const st = document.getElementById('adminNotiStatus');
+      if (st) st.textContent = '⏳ Cloud သို့ ပို့နေပါသည်...';
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB_CONFIG.projectId)}/databases/(default)/documents/announcements/board`;
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${auth.idToken}`
+          },
+          body: JSON.stringify({
+            fields: {
+              itemsJson: { stringValue: JSON.stringify(adminNotices.slice(0, 25)) },
+              updatedAt: { stringValue: new Date().toISOString() },
+              updatedBy: { stringValue: auth.email || 'admin' }
+            }
+          })
+        });
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          throw new Error(d.error?.message || `HTTP ${res.status}`);
+        }
+        if (st) st.textContent = '✓ ' + (okMsg || 'User အားလုံးဆီ ပို့ပြီးပါပြီ');
+        showToast(okMsg || '📮 Notice ပို့ပြီးပါပြီ');
+        renderAdminPostedNotices();
+        return true;
+      } catch (err) {
+        if (st) st.textContent = '⚠️ Firebase Rules တွင် announcements ခွင့်ပြုချက် အရင် Publish လုပ်ပေးပါ (' + (err.message || err) + ')';
+        showToast('⚠️ Firebase Rules အသစ် Publish လုပ်ရန် လိုပါသည်');
+        return false;
+      }
     }
 
     async function fetchAllUsers() {
@@ -1209,7 +1327,7 @@ service cloud.firestore {
     // Exact same proven body scroll lock from User App (modals only, never blocks main screen!)
     let _lockedScrollY = null;
     function syncBodyScrollLock() {
-      const modalIds = ['userPickerModal', 'rulesModal'];
+      const modalIds = ['userPickerModal', 'rulesModal', 'adminNotiModal'];
       const anyOpen = modalIds.some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
@@ -1679,6 +1797,43 @@ service cloud.firestore {
       document.getElementById('detClearUserBtn').addEventListener('click', () => selectUserForDetail(''));
       document.getElementById('detSaveImgBtn').addEventListener('click', saveAdminPaystubImage);
       document.getElementById('detPrintBtn').addEventListener('click', () => window.print());
+
+      document.getElementById('openAdminNotiBtn').addEventListener('click', () => {
+        document.getElementById('adminNotiStatus').textContent = '';
+        document.getElementById('adminNotiModal').classList.remove('hidden');
+        syncBodyScrollLock();
+        loadAdminNotices();
+      });
+      const _closeAdminNoti = () => {
+        document.getElementById('adminNotiModal').classList.add('hidden');
+        syncBodyScrollLock();
+      };
+      document.getElementById('adminNotiCloseBtn').addEventListener('click', _closeAdminNoti);
+      document.getElementById('adminNotiModal').addEventListener('click', (e) => {
+        if (e.target.id === 'adminNotiModal') _closeAdminNoti();
+      });
+      document.getElementById('postAdminNotiBtn').addEventListener('click', async () => {
+        const titleEl = document.getElementById('adminNotiTitleInput');
+        const bodyEl = document.getElementById('adminNotiBodyInput');
+        const title = (titleEl.value || '').trim();
+        const body = (bodyEl.value || '').trim();
+        if (!title && !body) {
+          document.getElementById('adminNotiStatus').textContent = '⚠️ ခေါင်းစဉ် သို့မဟုတ် အကြောင်းအရာ ထည့်ပါ';
+          return;
+        }
+        const item = {
+          id: 'noti_' + Date.now(),
+          title: title || 'Admin အသိပေးချက်',
+          body: body,
+          createdAt: new Date().toISOString()
+        };
+        adminNotices = [item, ...adminNotices].slice(0, 25);
+        const ok = await saveAdminNoticesToCloud('📮 User အားလုံးဆီ Notice တင်ပြီးပါပြီ');
+        if (ok) {
+          titleEl.value = '';
+          bodyEl.value = '';
+        }
+      });
 
       document.getElementById('openRulesBtn').addEventListener('click', () => {
         updateRulesSnippet();

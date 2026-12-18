@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kr-salary-admin-vu10';
+const CACHE_NAME = 'kr-salary-admin-vu11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
