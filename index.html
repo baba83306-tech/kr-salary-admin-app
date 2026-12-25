@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="KR Salary Admin" />
   <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Ctext x='50%25' y='44%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='78' font-weight='bold' fill='%23818cf8'%3E%E2%82%A9%3C/text%3E%3Ctext x='50%25' y='78%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='bold' fill='white'%3EADMIN%3C/text%3E%3C/svg%3E" />
   <link id="pwaManifest" rel="manifest" href="" />
-  <title>KR Salary Admin — 급여명세서 관리 (vu11)</title>
+  <title>KR Salary Admin — 급여명세서 관리 (vu12)</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html {
@@ -32,7 +32,7 @@
       touch-action: manipulation;
     }
     /* Prevent iOS Safari auto-zoom on focus by keeping inputs/selects >= 16px */
-    input, select { font-size: 16px; }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea { font-size: 16px !important; }
     button { cursor: pointer; border: none; background: none; -webkit-tap-highlight-color: transparent; }
 
     /* Auth Gate */
@@ -616,7 +616,7 @@
       <h1 class="gate-title">KR Salary Admin</h1>
       <p class="gate-sub">User တစ်ဦးချင်းစီ၏ 급여명세서 များကို စစ်ဆေးကြည့်ရှုရန် Admin Account ဖြင့် ဝင်ပါ</p>
       <div style="text-align:center;margin-top:8px;">
-        <span class="ver-pill">🏷️ Admin Version vu11</span>
+        <span class="ver-pill">🏷️ Admin Version vu12</span>
       </div>
 
       <label class="field-lbl" for="adminEmailInput">Admin Gmail / Email</label>
@@ -644,13 +644,13 @@
         <div class="topbar-left">
           <div class="topbar-logo">₩</div>
           <div style="min-width:0;">
-            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu11</span></div>
+            <div class="topbar-title">KR Salary Admin <span class="topbar-ver">vu12</span></div>
             <div id="adminSignedInEmail" class="topbar-sub">admin@gmail.com</div>
           </div>
         </div>
         <div class="topbar-actions">
           <button id="refreshUsersBtn" type="button" class="tb-btn" title="Refresh">🔄</button>
-          <button id="openAdminNotiBtn" type="button" class="tb-btn">📮 Notice</button>
+          <button id="openAdminNotiBtn" type="button" class="tb-btn">📮 Noti</button>
           <button id="openRulesBtn" type="button" class="tb-btn">⚙️ Rules</button>
           <button id="adminLogoutBtn" type="button" class="tb-btn tb-btn-danger">Logout</button>
         </div>
@@ -841,7 +841,7 @@
   <div id="adminNotiModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-hdr">
-        <div style="font-size:15px;font-weight:800;color:#0f172a;">📮 User အားလုံးသို့ Notice ပို့ရန်</div>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;">📮 User အားလုံးသို့ Notification ပို့ရန်</div>
         <button id="adminNotiCloseBtn" type="button" class="close-btn">✕</button>
       </div>
       <div class="modal-body" style="font-size:13px;color:#334155;">
@@ -852,10 +852,10 @@
         <textarea id="adminNotiBodyInput" rows="3" class="field-input" placeholder="User များ 📮 icon ထဲတွင် မြင်ရမည့် အသိပေးစာ ရေးပါ..." maxlength="600" style="resize:vertical;font-family:inherit;font-size:16px;"></textarea>
 
         <div id="adminNotiStatus" style="font-size:12px;font-weight:700;color:#475569;min-height:18px;margin:8px 0;"></div>
-        <button id="postAdminNotiBtn" type="button" class="btn-primary">📮 Post Notice to All Users</button>
+        <button id="postAdminNotiBtn" type="button" class="btn-primary">📮 Send Notification to All Users</button>
 
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
-          <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">📋 တင်ထားပြီးသား Notices များ</div>
+          <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">📋 ပို့ထားပြီးသား Notifications များ</div>
           <div id="adminPostedNoticesList" style="display:flex;flex-direction:column;gap:8px;">
             <div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Loading...</div>
           </div>
@@ -888,7 +888,7 @@
       apiKey: "AIzaSyDZWAyQnExr2d6DnB0l01w6BpUvRk9fTCg",
       projectId: "ot-app-fa1a2"
     });
-    const ADMIN_APP_VER = 'vu11';
+    const ADMIN_APP_VER = 'vu12';
     const OFFICIAL_ADMIN_HOSTS = Object.freeze(['baba83306-tech.github.io', 'localhost', '127.0.0.1']);
     function isOfficialAdminOrigin() {
       try {
@@ -1069,7 +1069,7 @@
 
       const dayOtTotalMins = (otHours * 60) + otMinutes;
       let hasMeal = false;
-      if (isSaturday || isSunday) {
+      if (isSaturday || isSunday || Boolean(holidayName)) {
         if (entry.mealOverride === true) hasMeal = true;
         else if (entry.mealOverride === false) hasMeal = false;
         else hasMeal = dayOtTotalMins >= 480;
@@ -1111,8 +1111,8 @@
         const hasMeal = Boolean(info.hasMeal);
         if (isSatOrSun) {
           holMins += dayOtMins + dayPlusMins;
-          if (hasMeal) mealCount++;
         }
+        if (hasMeal) mealCount++;
 
         const isLeaveDay = !info.isFuture && isMonFri && info.baseHours === 0;
         if (dayOtMins > 0 || dayPlusMins > 0 || isLeaveDay || info.note || info.holidayName || hasMeal) {
@@ -1180,7 +1180,7 @@ service cloud.firestore {
       const box = document.getElementById('adminPostedNoticesList');
       if (!box) return;
       if (!adminNotices.length) {
-        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Notice မတင်ရသေးပါ</div>';
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px;">Notification မပို့ရသေးပါ</div>';
         return;
       }
       box.innerHTML = adminNotices.map((n) => `
@@ -1823,7 +1823,7 @@ service cloud.firestore {
         }
         const item = {
           id: 'noti_' + Date.now(),
-          title: title || 'Admin အသိပေးချက်',
+          title: title || 'Notification',
           body: body,
           createdAt: new Date().toISOString()
         };
